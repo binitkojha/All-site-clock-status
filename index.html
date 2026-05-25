@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<!--
+Created using JS Bin
+http://jsbin.com
+
+Copyright (c) 2026 by anonymous (http://jsbin.com/najeropehu/1/edit)
+
+Released under the MIT license: http://jsbin.mit-license.org
+-->
+<meta name="robots" content="noindex">
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Clock Device Status</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&display=swap');
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f4f7fc; 
+            color: #333;
+        }
+        
+        /* Updated header color based on image_c9532a.png */
+        .header { background-color: #061635; }
+        .sidebar { background-color: #061635; }
+        
+        .tab-btn {
+            font-size: 13px;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background-color: #5ba4e5;
+            color: white;
+        }
+        .tab-btn.inactive {
+            color: #5b6e88;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+        
+        .table-header {
+            background-color: #f1f4f9;
+            color: #4a5568;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Filter Styles */
+        .filter-btn {
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.1s;
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            color: #4a5568;
+        }
+        .filter-btn.active {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+            color: #1d4ed8;
+        }
+        .filter-count {
+            margin-left: 6px;
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+            background: #edf2f7;
+            color: #4a5568;
+        }
+        .active .filter-count {
+            background: #3b82f6;
+            color: white;
+        }
+        .offline-critical {
+            border-color: #fed7d7;
+            color: #c53030;
+        }
+        .active.offline-critical {
+            background-color: #fff5f5;
+            border-color: #fc8181;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            width: 32px;
+            height: 16px;
+            background-color: #cbd5e0;
+            border-radius: 10px;
+            position: relative;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .toggle-switch.active {
+            background-color: #f56565;
+        }
+        .toggle-switch.disabled {
+            cursor: not-allowed;
+            opacity: 0.4;
+        }
+        .toggle-circle {
+            width: 12px;
+            height: 12px;
+            background-color: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            transition: left 0.2s;
+        }
+        .toggle-switch.active .toggle-circle { left: 18px; }
+        .toggle-switch.inactive .toggle-circle { left: 2px; }
+
+        tr td {
+            color: #2d3748;
+            vertical-align: middle;
+        }
+
+        /* ID Truncation Style */
+        .id-text {
+            max-width: 140px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: inline-block;
+        }
+
+        /* Corporate pill styling from image_c9532a.png */
+        .corporate-pill {
+            background-color: white;
+            color: #2d3748;
+            border-radius: 9999px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            border: 1px solid transparent;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+    <header class="header text-white px-4 py-1.5 flex justify-between items-center shrink-0">
+        <div class="flex items-center space-x-6">
+            <div class="flex items-center">
+                <!-- App Icon -->
+                <div class="w-8 h-8 rounded-lg overflow-hidden mr-3">
+                    <img src="zipclock.svg" alt="App Icon" class="w-full h-full object-cover">
+                </div>
+                <!-- Navigation Items -->
+                <nav class="flex items-center space-x-6 text-[13px]">
+                    <div class="flex items-center cursor-pointer hover:text-blue-300 transition-colors">
+                        <i class="fas fa-th-large mr-2 text-[14px]"></i>
+                        <span class="font-medium">My App</span>
+                        <i class="fas fa-caret-down ml-1.5 text-[10px]"></i>
+                    </div>
+                    <a href="#" class="flex items-center text-gray-300 hover:text-white transition-colors">
+                        <i class="fas fa-home mr-2 text-[14px]"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="flex items-center text-gray-300 hover:text-white transition-colors">
+                        <i class="fas fa-map-marked-alt mr-2 text-[14px]"></i>
+                        <span>Site Clock</span>
+                    </a>
+                    <div class="flex items-center cursor-pointer text-gray-300 hover:text-white transition-colors">
+                        <i class="fas fa-map-marker-alt mr-2 text-[14px]"></i>
+                        <span>Altametrics</span>
+                        <i class="fas fa-caret-down ml-1.5 text-[10px]"></i>
+                    </div>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Weather and Time Display - Moved and Centered -->
+        <div class="flex items-center text-[12px] text-gray-300 space-x-3 mx-auto">
+            <div class="flex items-center cursor-pointer">
+                <i class="fas fa-cloud-sun text-[18px] mr-1"></i>
+                <i class="fas fa-caret-down text-[10px]"></i>
+            </div>
+            <div class="h-4 w-px bg-white/20"></div>
+            <div class="flex flex-col leading-tight">
+                <span class="text-white font-semibold">10:34<sup>A</sup></span>
+                <span class="text-[10px]">America/Los Angeles</span>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-5">
+            <!-- Corporate Selector -->
+            <div class="corporate-pill cursor-pointer shadow-sm">
+                <i class="fas fa-store text-blue-500 mr-2"></i>
+                <span>Corporate</span>
+                <i class="fas fa-caret-down ml-2 text-gray-400 text-[10px]"></i>
+            </div>
+
+            <!-- Settings and Profile -->
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-cog text-gray-300 cursor-pointer hover:text-white text-[18px]"></i>
+                <div class="w-8 h-8 rounded-full border border-white/30 overflow-hidden cursor-pointer">
+                    <img src="https://ui-avatars.com/api/?name=User&background=60a5fa&color=fff" alt="User Profile" class="w-full h-full">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar w-12 flex flex-col items-center py-4 space-y-6 text-gray-400 shrink-0 border-r border-white/5">
+            <i class="fas fa-home text-sm hover:text-white cursor-pointer"></i>
+            <i class="fas fa-calendar-alt text-sm hover:text-white cursor-pointer"></i>
+            <i class="fas fa-users text-sm hover:text-white cursor-pointer"></i>
+            <i class="fas fa-store-alt text-sm hover:text-white cursor-pointer"></i>
+            <i class="fas fa-desktop text-sm text-blue-400 cursor-pointer"></i>
+            <i class="fas fa-user-circle text-sm hover:text-white cursor-pointer"></i>
+            <div class="flex-grow"></div>
+            <i class="fas fa-wrench text-sm hover:text-white cursor-pointer pb-2"></i>
+            <i class="fas fa-headphones text-sm hover:text-white cursor-pointer pb-4"></i>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 overflow-y-auto p-4">
+            <div class="bg-white rounded shadow-sm border border-gray-200">
+                
+                <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+                    <div class="flex space-x-1">
+                        <button class="tab-btn inactive flex items-center">
+                            <i class="far fa-window-maximize mr-2 text-blue-400"></i> My Activated Device(s)
+                        </button>
+                        <button class="tab-btn inactive flex items-center">
+                            <i class="far fa-file-alt mr-2 text-blue-400"></i> Audit Trail
+                        </button>
+                        <button class="tab-btn active flex items-center shadow-sm">
+                            <i class="fas fa-th-list mr-2"></i> All Sites Status
+                        </button>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <button class="bg-[#3b82f6] hover:bg-blue-600 text-white px-4 py-1.5 rounded text-[12px] flex items-center font-bold">
+                            <i class="fas fa-sync-alt mr-2"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="px-4 py-3 flex items-center space-x-3 bg-white border-b border-gray-100">
+                    <div onclick="setFilter('all')" id="filter-all" class="filter-btn active">
+                        All <span class="filter-count" id="count-all">0</span>
+                    </div>
+                    <div onclick="setFilter('Online')" id="filter-online" class="filter-btn">
+                        Online <span class="filter-count" id="count-online">0</span>
+                    </div>
+                    <div onclick="setFilter('Offline')" id="filter-offline" class="filter-btn">
+                        Offline <span class="filter-count" id="count-offline">0</span>
+                    </div>
+                    <div onclick="setFilter('Offline6')" id="filter-offline6" class="filter-btn offline-critical">
+                        Offline > 6 Hours <span class="filter-count" id="count-offline6">0</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="table-header">
+                                <th class="px-4 py-4">Site Name</th>
+                                <th class="px-4 py-4">Device Type</th>
+                                <th class="px-4 py-4">Device Name</th>
+                                <th class="px-4 py-4">Device ID</th>
+                                <th class="px-4 py-4">Version</th>
+                                <th class="px-4 py-4">Last Sync. Time</th>
+                                <th class="px-4 py-4 text-center">Notifications</th>
+                                <th class="px-4 py-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 text-[13px]" id="deviceTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const SHARED_DEVICE_ID = "67cb3706-3b7b-4af5-9beb-fb9fbddfc967";
+
+        const sites = [
+            { site: "001 - Mission Bay", device: "Clock 1", type: "tablet", status: "Online", sync: "7 mins ago", version: "v 11.1.8", notify: true, canUpdateNotify: true },
+            { site: "004 - Point Loma", device: "Clock 1", type: "tablet", status: "Online", sync: "10 mins ago", version: "v 11.1.8", notify: false, canUpdateNotify: false },
+            { site: "007 - Encinitas", device: "WEB CLOCK 1", type: "desktop", status: "Online", sync: "14 mins ago", version: "", notify: true, canUpdateNotify: true },
+            { site: "008 - El Cajon - Magnolia", device: "WEB CLOCK 1", type: "desktop", status: "Offline", sync: "4 hrs 20 mins ago", version: "", notify: true, canUpdateNotify: true },
+            { site: "009 - Kearny Mesa - Clrmnt Me", device: "Clock 1", type: "tablet", status: "Online", sync: "7 mins ago", version: "v 11.1.8", notify: true, canUpdateNotify: false },
+            { site: "012 - Irvine", device: "Clock 1", type: "tablet", status: "Online", sync: "2 mins ago", version: "v 11.1.8", notify: true, canUpdateNotify: true },
+            { site: "015 - Carmel Mountain", device: "Clock 1", type: "tablet", status: "Online", sync: "5 mins ago", version: "v 11.1.8", notify: false, canUpdateNotify: true },
+            { site: "016 - Temecula-Ynez", device: "Clock 1", type: "tablet", status: "Online", sync: "8 mins ago", version: "v 11.1.8", notify: false, canUpdateNotify: false },
+            { site: "017 - Costa Mesa", device: "Clock 1", type: "tablet", status: "Online", sync: "5 mins ago", version: "v 11.1.8", notify: true, canUpdateNotify: true },
+            { site: "018 - Laguna Niguel", device: "Clock 1", type: "tablet", status: "Offline", sync: "12 hrs ago", version: "v 11.1.8", notify: false, canUpdateNotify: true },
+            { site: "019 - Anaheim", device: "Clock 1", type: "tablet", status: "Online", sync: "5 mins ago", version: "v 11.1.8", notify: false, canUpdateNotify: true }
+        ];
+
+        let currentFilter = 'all';
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            renderTable();
+            updateFilterButtons();
+        }
+
+        function updateFilterButtons() {
+            const filters = ['all', 'online', 'offline', 'offline6'];
+            filters.forEach(f => {
+                const btn = document.getElementById(`filter-${f}`);
+                if (btn) {
+                    if (currentFilter.toLowerCase() === f) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                }
+            });
+        }
+
+        function isOfflineOver6Hrs(syncStr) {
+            if (syncStr.includes('hrs')) return parseInt(syncStr) > 6;
+            if (syncStr.includes(':')) return parseInt(syncStr.split(':')[0]) > 6;
+            return false;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('deviceTableBody');
+            tbody.innerHTML = '';
+
+            document.getElementById('count-all').innerText = sites.length;
+            document.getElementById('count-online').innerText = sites.filter(s => s.status === 'Online').length;
+            document.getElementById('count-offline').innerText = sites.filter(s => s.status === 'Offline').length;
+            document.getElementById('count-offline6').innerText = sites.filter(s => s.status === 'Offline' && isOfflineOver6Hrs(s.sync)).length;
+
+            const filteredSites = sites.filter(site => {
+                if (currentFilter === 'all') return true;
+                if (currentFilter === 'Offline6') return site.status === 'Offline' && isOfflineOver6Hrs(site.sync);
+                return site.status === currentFilter;
+            });
+
+            filteredSites.forEach(site => {
+                const row = document.createElement('tr');
+                row.className = "hover:bg-blue-50/20 transition-colors";
+                
+                const tabletSvg = `<svg width="34" height="24" viewBox="0 0 40 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="2" y="2" width="36" height="24" rx="2" fill="white" stroke="#4a5568" stroke-width="2"/>
+                    <rect x="6" y="6" width="28" height="16" fill="#edf2f7"/>
+                    <circle cx="36" cy="14" r="1.5" fill="#4a5568"/>
+                </svg>`;
+                
+                const desktopSvg = `<svg width="34" height="24" viewBox="0 0 40 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="4" y="2" width="32" height="20" rx="1" fill="white" stroke="#4a5568" stroke-width="2"/>
+                    <path d="M14 22L12 26H28L26 22H14Z" fill="#4a5568"/>
+                    <rect x="8" y="6" width="24" height="12" fill="#edf2f7"/>
+                </svg>`;
+
+                const deviceIcon = site.type === 'tablet' ? tabletSvg : desktopSvg;
+                const statusColor = site.status === 'Online' ? '#48bb78' : '#f56565';
+
+                row.innerHTML = `
+                    <td class="px-4 py-3 font-semibold text-gray-800">${site.site}</td>
+                    <td class="px-4 py-3">${deviceIcon}</td>
+                    <td class="px-4 py-3 font-medium text-gray-700">${site.device}</td>
+                    <td class="px-4 py-3 text-[#3b82f6]">
+                        <span class="font-mono text-[11px] id-text">${SHARED_DEVICE_ID}</span>
+                    </td>
+                    <td class="px-4 py-3 text-gray-500">${site.version}</td>
+                    <td class="px-4 py-3 italic text-gray-500">${site.sync}</td>
+                    <td class="px-4 py-3 text-center">
+                        <div class="flex justify-center">
+                            <div class="toggle-switch ${site.notify ? 'active' : 'inactive'} ${!site.canUpdateNotify ? 'disabled' : ''}">
+                                <div class="toggle-circle"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center uppercase font-bold text-[11px]">
+                            <span class="status-dot" style="background-color: ${statusColor}"></span>
+                            <span style="color: ${statusColor}">${site.status}</span>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        renderTable();
+    </script>
+</body>
+</html>
